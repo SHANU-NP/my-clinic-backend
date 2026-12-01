@@ -4,10 +4,10 @@ import com.myclinic.backend.auth.model.response.LoginResponse;
 import com.myclinic.backend.auth.model.request.LoginReq;
 import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.service.DoctorService;
-import com.myclinic.backend.patient.model.request.ConsultationRequest;
+import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
-import com.myclinic.backend.patient.model.response.PatientRegistrationResponse;
+import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -46,14 +46,14 @@ public class DoctorController {
 
 
     @PostMapping("/register/patient")
-    public PatientRegistrationResponse registerPatient(@RequestBody PatientRegistrationRequest request){
+    public PatientInfo registerPatient(@RequestBody PatientRegistrationRequest request){
         return doctorService.registerPatient(request);
     }
 
     //add to consultation queue endpoint by doctor
     @PostMapping("/queue/patients")
-    public ConsultationQueueResponse addToConsultationQueue(@RequestBody ConsultationRequest consultationRequest) {
-        return doctorService.addToConsultationQueue(consultationRequest);
+    public ConsultationQueueResponse addToConsultationQueue(@RequestBody ConsultationScheduleRequest consultationScheduleRequest) {
+        return doctorService.addToConsultationQueue(consultationScheduleRequest);
     }
 
     @GetMapping("/queue/patients")

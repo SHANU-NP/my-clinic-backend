@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class ConsultationRequest{
+public class ConsultationScheduleRequest {
     private String patientId;
     private String doctorId;
     private LocalDate consultationDate;

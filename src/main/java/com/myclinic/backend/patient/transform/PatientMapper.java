@@ -4,7 +4,7 @@ package com.myclinic.backend.patient.transform;
 import com.myclinic.backend.auth.core.ContextUtil;
 import com.myclinic.backend.patient.entity.PatientDetails;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
-import com.myclinic.backend.patient.model.response.PatientRegistrationResponse;
+import com.myclinic.backend.patient.model.response.PatientInfo;
 
 import java.time.LocalDate;
 
@@ -28,8 +28,8 @@ public class PatientMapper {
         return patient;
     }
 
-    public static PatientRegistrationResponse constructPatientResponse(PatientDetails registeredPatient) {
-        PatientRegistrationResponse response = new PatientRegistrationResponse();
+    public static PatientInfo constructPatientResponse(PatientDetails registeredPatient) {
+        PatientInfo response = new PatientInfo();
         response.setPatientId(registeredPatient.getId().toString());
         response.setFirstName(registeredPatient.getFirstName());
         response.setLastName(registeredPatient.getLastName());

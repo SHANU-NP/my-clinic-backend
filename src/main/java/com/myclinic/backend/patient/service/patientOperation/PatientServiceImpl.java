@@ -4,12 +4,12 @@ import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
 import com.myclinic.backend.admin.util.ClinicUtil;
 import com.myclinic.backend.patient.constants.PatientConstants;
 import com.myclinic.backend.patient.entity.ConsultationSchedule;
-import com.myclinic.backend.patient.model.request.ConsultationRequest;
+import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
 import com.myclinic.backend.auth.core.ContextUtil;
 import com.myclinic.backend.patient.entity.PatientDetails;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
-import com.myclinic.backend.patient.model.response.PatientRegistrationResponse;
+import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
 import com.myclinic.backend.patient.service.rephandler.*;
@@ -57,6 +57,7 @@ public class PatientServiceImpl implements PatientService {
 
     @Override
     public PatientClinicRecordResponse getPatientDetailsByClinicIdAndPatientId(String clinicId, Long patientId) {
+
         String userRole = contextUtil.getRoles().stream().findFirst().orElse("");
         if (!clinicUtil.doctorValidationInClinic(clinicId, contextUtil.getUserId())) {
             throw new InvalidRequestExceptions(DOCTOR_NOT_ASSOCIATED_WITH_CLINIC);
@@ -67,15 +68,19 @@ public class PatientServiceImpl implements PatientService {
 
         PatientClinicRecordResponse response = new PatientClinicRecordResponse();
         response.setPatient(PatientMapper.constructPatientResponse(patient));
-        response.setConsultations(consultationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
+
+        response.setPreviousConsultations(consultationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
                 .map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()));
 
-        response.setAllergies(allergyRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
+        response.setPreviousAllergies(allergyRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
                 .map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()));
-        response.setMedications(medicationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
+
+        response.setPreviousMedications(medicationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
                 .map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()));
-        response.setImmunizations(immunizationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
+
+        response.setPreviousImmunizations(immunizationRepoHandler.findByClinicAndPatient(clinicId, patientId).stream()
                 .map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()));
+
         return response;
     }
 
@@ -83,7 +88,7 @@ public class PatientServiceImpl implements PatientService {
 
 
     @Override
-    public PatientRegistrationResponse registerPatient(PatientRegistrationRequest patientRegistrationRequest) {
+    public PatientInfo registerPatient(PatientRegistrationRequest patientRegistrationRequest) {
         //validate request
         patientValidator.validatePatientRegistrationRequest(patientRegistrationRequest);
 
@@ -101,14 +106,14 @@ public class PatientServiceImpl implements PatientService {
 
 
     @Override
-    public ConsultationQueueResponse addToConsultationQueue(ConsultationRequest consultationRequest) {
-        String doctorId = consultationRequest.getDoctorId();
+    public ConsultationQueueResponse addToConsultationQueue(ConsultationScheduleRequest consultationScheduleRequest) {
+        String doctorId = consultationScheduleRequest.getDoctorId();
         String clinicId = contextUtil.getTenantId();
         String userRole = contextUtil.getRoles().stream().findFirst().orElse("");
         String userId = contextUtil.getUserId();
-        String session = consultationRequest.getSession();
-        LocalDate consultationDate = consultationRequest.getConsultationDate();
-        String patientId = consultationRequest.getPatientId();
+        String session = consultationScheduleRequest.getSession();
+        LocalDate consultationDate = consultationScheduleRequest.getConsultationDate();
+        String patientId = consultationScheduleRequest.getPatientId();
 
         PatientDetails patientDetails = patientRepoHandler.findPatientByClinicIdAndPatientId(clinicId, Long.parseLong(patientId))
                 .orElseThrow(() -> new InvalidRequestExceptions(PATIENT_NOT_FOUND));
@@ -147,7 +152,7 @@ public class PatientServiceImpl implements PatientService {
             consultationSchedule.setPatientName(patientDetails.getFirstName() + " " + patientDetails.getLastName());
             consultationSchedule.setPatientContactNumber(patientDetails.getContactNumber());
             consultationSchedule.setStatus(PatientConstants.SCHEDULED);
-            consultationSchedule.setConsultationNotes(consultationRequest.getConsultationNotes());
+            consultationSchedule.setConsultationNotes(consultationScheduleRequest.getConsultationNotes());
 
             consultationScheduleRepoHandler.saveConsultationSchedule(consultationSchedule);
             return new ConsultationQueueResponse(

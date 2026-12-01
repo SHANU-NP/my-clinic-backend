@@ -1,4 +1,4 @@
-package com.myclinic.backend.patient.model.response;
+package com.myclinic.backend.patient.model.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,9 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PatientRegistrationResponse {
-    private String patientId;
-    private String clinicId;
+public class PatientInfoRequest {
+
     private String firstName;
     private String lastName;
     private String dob;

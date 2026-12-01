@@ -10,10 +10,10 @@ import com.myclinic.backend.doctor.model.response.DoctorInfo;
 import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.model.response.DoctorResponse;
 import com.myclinic.backend.doctor.service.rephandler.DoctorRepositoryHandler;
-import com.myclinic.backend.patient.model.request.ConsultationRequest;
+import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
-import com.myclinic.backend.patient.model.response.PatientRegistrationResponse;
+import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
 import com.myclinic.backend.patient.service.patientOperation.PatientService;
@@ -62,12 +62,12 @@ public class DoctorService {
     }
 
 
-    public PatientRegistrationResponse registerPatient(PatientRegistrationRequest request) {
+    public PatientInfo registerPatient(PatientRegistrationRequest request) {
         return patientService.registerPatient(request);
     }
 
-    public ConsultationQueueResponse addToConsultationQueue(ConsultationRequest consultationRequest) {
-        return patientService.addToConsultationQueue(consultationRequest);
+    public ConsultationQueueResponse addToConsultationQueue(ConsultationScheduleRequest consultationScheduleRequest) {
+        return patientService.addToConsultationQueue(consultationScheduleRequest);
     }
 
     public Page<QueuePatientResponse> getQueuePatients(LocalDate consultationDate, String session, Pageable pageable) {

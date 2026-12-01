@@ -6,9 +6,12 @@ import java.util.List;
 
 @Data
 public class PatientClinicRecordResponse {
-    private PatientRegistrationResponse patient;
-    private List<PatientConsultationResponse> consultations;
-    private List<PatientAllergyResponse> allergies;
-    private List<PatientMedicationResponse> medications;
-    private List<PatientImmunizationResponse> immunizations;
+
+    private PatientInfo patient;
+    private ConsultationQueueResponse currentConsultation;
+
+    private List<PatientConsultationResponse> previousConsultations;
+    private List<PatientAllergyResponse> previousAllergies;
+    private List<PatientMedicationResponse> previousMedications;
+    private List<PatientImmunizationResponse> previousImmunizations;
 }
