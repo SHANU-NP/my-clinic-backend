@@ -13,9 +13,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PatientConsultationSubmissionRequest {
+
     private UUID consultationId;
     private String patientId;
-    private PatientInfoRequest patient;
+    private String session; // MORNING, AFTERNOON, EVENING
+    private int tokenNumber;
+
     private PatientConsultationRequest consultation;
     private List<PatientMedicationRequest> medications;
     private List<PatientAllergyRequest> allergies;

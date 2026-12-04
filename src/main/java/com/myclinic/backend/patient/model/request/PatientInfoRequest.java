@@ -4,14 +4,18 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class PatientInfoRequest {
 
+    private String clinicId;
+    private String patientId;
     private String firstName;
     private String lastName;
-    private String dob;
+    private LocalDate dob;
     private String gender;
     private String contactNumber;
     private String email;

@@ -40,6 +40,10 @@ public class PatientMapper {
         response.setClinicId(registeredPatient.getClinicId());
         response.setEmergencyContactName(registeredPatient.getEmergencyContactName());
         response.setEmergencyContactNumber(registeredPatient.getEmergencyContactNumber());
+        if (registeredPatient.getDob() != null) {
+            response.setDob(registeredPatient.getDob().toString());
+            response.setAge(LocalDate.now().getYear() - registeredPatient.getDob().getYear());
+        }
         return response;
     }
 }

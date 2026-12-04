@@ -13,6 +13,7 @@ public class PatientInfo {
     private String firstName;
     private String lastName;
     private String dob;
+    private Integer age;
     private String gender;
     private String contactNumber;
     private String email;

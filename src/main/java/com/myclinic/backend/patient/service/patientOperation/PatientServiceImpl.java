@@ -2,9 +2,13 @@ package com.myclinic.backend.patient.service.patientOperation;
 
 import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
 import com.myclinic.backend.admin.util.ClinicUtil;
+import com.myclinic.backend.doctor.entity.DoctorDetails;
 import com.myclinic.backend.patient.constants.PatientConstants;
 import com.myclinic.backend.patient.entity.ConsultationSchedule;
+import com.myclinic.backend.patient.entity.PatientDoctorConsultationDetail;
 import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
+import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
+import com.myclinic.backend.patient.model.request.PatientInfoRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
 import com.myclinic.backend.auth.core.ContextUtil;
 import com.myclinic.backend.patient.entity.PatientDetails;
@@ -12,6 +16,7 @@ import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
 import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
+import com.myclinic.backend.patient.model.response.PatientConsultationSubmissionResponse;
 import com.myclinic.backend.patient.service.rephandler.*;
 import com.myclinic.backend.patient.transform.PatientMapper;
 import com.myclinic.backend.patient.transform.PatientClinicalRecordMapper;
@@ -22,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.myclinic.backend.patient.constants.PatientConstants.*;
@@ -37,12 +43,14 @@ public class PatientServiceImpl implements PatientService {
     private final PatientImmunizationRepoHandler immunizationRepoHandler;
     private final PatientDoctorConsultationDetailRepoHandler consultationRepoHandler;
     private final ConsultationScheduleRepoHandler consultationScheduleRepoHandler;
+    private final PatientClinicalRecordHelper clinicalRecordHelper;
 
 
     public PatientServiceImpl(PatientRepoHandler patientRepoHandler, PatientValidator patientValidator, ContextUtil contextUtil, ClinicUtil clinicUtil,
                               PatientAllergyRepoHandler allergyRepoHandler, PatientMedicationRepoHandler medicationRepoHandler,
                               PatientImmunizationRepoHandler immunizationRepoHandler,
-                              PatientDoctorConsultationDetailRepoHandler consultationRepoHandler, ConsultationScheduleRepoHandler consultationScheduleRepoHandler) {
+                              PatientDoctorConsultationDetailRepoHandler consultationRepoHandler, ConsultationScheduleRepoHandler consultationScheduleRepoHandler,
+                              PatientClinicalRecordHelper clinicalRecordHelper) {
         this.patientRepoHandler = patientRepoHandler;
         this.patientValidator = patientValidator;
         this.contextUtil = contextUtil;
@@ -52,6 +60,7 @@ public class PatientServiceImpl implements PatientService {
         this.immunizationRepoHandler = immunizationRepoHandler;
         this.consultationRepoHandler = consultationRepoHandler;
         this.consultationScheduleRepoHandler = consultationScheduleRepoHandler;
+        this.clinicalRecordHelper = clinicalRecordHelper;
     }
 
 
@@ -59,7 +68,7 @@ public class PatientServiceImpl implements PatientService {
     public PatientClinicRecordResponse getPatientDetailsByClinicIdAndPatientId(String clinicId, Long patientId) {
 
         String userRole = contextUtil.getRoles().stream().findFirst().orElse("");
-        if (!clinicUtil.doctorValidationInClinic(clinicId, contextUtil.getUserId())) {
+        if (clinicUtil.isInvalidDoctorInClinic(clinicId, contextUtil.getUserId())) {
             throw new InvalidRequestExceptions(DOCTOR_NOT_ASSOCIATED_WITH_CLINIC);
         }
 
@@ -84,7 +93,85 @@ public class PatientServiceImpl implements PatientService {
         return response;
     }
 
+    @Override
+    public PatientInfo updatePatientInfo(PatientInfoRequest patientInfoRequest) {
 
+        String clinicId = contextUtil.getTenantId();
+        Long patientId = Long.valueOf(patientInfoRequest.getPatientId());
+
+        if (clinicUtil.isInvalidDoctorInClinic(clinicId, contextUtil.getUserId())) {
+            throw new InvalidRequestExceptions(USER_NOT_ASSOCIATED_WITH_CLINIC);
+        }
+
+        // Fetch the existing patient details
+        PatientDetails existingPatient = patientRepoHandler.findPatientByClinicIdAndPatientId(clinicId, patientId)
+                .orElseThrow(() -> new InvalidRequestExceptions(PATIENT_NOT_FOUND));
+
+        // Update the patient details
+        existingPatient = patientValidator.checkTheUpdatePatientInfo(patientInfoRequest, existingPatient);
+
+        // Save the updated patient details
+        PatientDetails updatedPatient = patientRepoHandler.savePatientDetails(existingPatient);
+
+        return PatientMapper.constructPatientResponse(updatedPatient);
+
+    }
+
+    
+    @Override
+    public PatientConsultationSubmissionResponse saveConsultationDetails(PatientConsultationSubmissionRequest submissionRequest) {
+        String doctorId = contextUtil.getUserId();
+        String clinicId = contextUtil.getTenantId();
+        DoctorDetails doctorInfo = clinicUtil.findTheDoctorByDoctorIdAndClinicId(doctorId, clinicId);;
+
+        if ( doctorInfo == null) {
+            throw new InvalidRequestExceptions(USER_NOT_ASSOCIATED_WITH_CLINIC);
+        }
+
+        //if there is a consultation id , it is an update else consultation save
+        UUID consultationId = submissionRequest.getConsultationId() == null ? UUID.randomUUID() : submissionRequest.getConsultationId();
+        Long patientId = Long.valueOf(submissionRequest.getPatientId());
+
+        PatientDoctorConsultationDetail consultation = consultationRepoHandler
+                .findByClinicIdAndConsultationIdAndDoctorIdAndPatientId(consultationId, clinicId, doctorId, patientId)
+                .orElse(new PatientDoctorConsultationDetail());
+
+            //save/update the consultation details
+
+            consultation.setConsultationId(consultationId);
+            consultation.setClinicId(clinicId);
+            consultation.setDoctorId(doctorId);
+            consultation.setPatientId(patientId);
+            consultation.setConsultationDate(LocalDate.now());
+
+            consultation.setDoctorDesignation(doctorInfo.getDesignation());
+            consultation.setDoctorName(doctorInfo.getDoctorName());
+
+            if (submissionRequest.getConsultation() != null) {
+                consultation.setConsultationTime(submissionRequest.getConsultation().getTimeTaken());
+                consultation.setConsultationNotes(submissionRequest.getConsultation().getConsultationNote());
+            }
+
+            //set session and token number
+            if (submissionRequest.getSession() != null) {
+                consultation.setSession(submissionRequest.getSession());
+            }
+            if (submissionRequest.getTokenNumber() > 0) {
+                consultation.setTokenNumber(submissionRequest.getTokenNumber());
+            }
+            consultation.setStatus(PatientConstants.COMPLETED);
+            consultationRepoHandler.save(consultation);
+
+        clinicalRecordHelper.saveClinicalRecords(submissionRequest, clinicId, patientId, consultationId);
+
+        return new PatientConsultationSubmissionResponse(
+                PatientClinicalRecordMapper.toResponse(consultation),
+                medicationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
+                allergyRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
+                immunizationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList())
+        );
+
+    }
 
 
     @Override

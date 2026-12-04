@@ -6,10 +6,13 @@ import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.service.DoctorService;
 import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
+import com.myclinic.backend.patient.model.request.PatientInfoRequest;
+import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
 import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
+import com.myclinic.backend.patient.model.response.PatientConsultationSubmissionResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -66,6 +69,17 @@ public class DoctorController {
     @GetMapping("/clinic/{clinicId}/patients/{patientId}")
     public PatientClinicRecordResponse getPatientDetails(@PathVariable String clinicId, @PathVariable Long patientId) {
         return doctorService.getPatientDetailsByClinicIdAndPatientId(clinicId, patientId);
+    }
+
+    @PutMapping("/update/patient")
+    public PatientInfo updatePatientInfo(@RequestBody PatientInfoRequest request) {
+        return doctorService.updatePatientInfo(request);
+    }
+
+    @PostMapping("/consultation")
+    public PatientConsultationSubmissionResponse saveConsultationDetails(
+            @RequestBody PatientConsultationSubmissionRequest request) {
+        return doctorService.saveConsultationDetails(request);
     }
 
 

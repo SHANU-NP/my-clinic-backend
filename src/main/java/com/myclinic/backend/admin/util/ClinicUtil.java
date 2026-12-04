@@ -1,5 +1,6 @@
 package com.myclinic.backend.admin.util;
 
+import com.myclinic.backend.doctor.entity.DoctorDetails;
 import com.myclinic.backend.doctor.repository.DoctorRepository;
 import com.myclinic.backend.pharmacy.repository.PharmacistRepository;
 import com.myclinic.backend.receptionist.repository.ReceptionistRepository;
@@ -47,18 +48,33 @@ public class ClinicUtil {
         };
     }
 
-    public boolean doctorValidationInClinic(String clinicId, String doctorId) {
+    public boolean isInvalidDoctorInClinic(String clinicId, String doctorId) {
         if (clinicId == null || clinicId.isBlank() || doctorId == null || doctorId.isBlank()) {
-            return false;
+            return true;
         }
 
         UUID doctorUuid;
         try {
             doctorUuid = UUID.fromString(doctorId);
         } catch (IllegalArgumentException exception) {
-            return false;
+            return true;
         }
 
-        return doctorRepository.existsByIdAndClinicId(doctorUuid, clinicId);
+        return !doctorRepository.existsByIdAndClinicId(doctorUuid, clinicId);
+    }
+
+    public DoctorDetails findTheDoctorByDoctorIdAndClinicId(String doctorId, String clinicId) {
+        if (clinicId == null || clinicId.isBlank() || doctorId == null || doctorId.isBlank()) {
+            return null;
+        }
+
+        UUID doctorUuid;
+        try {
+            doctorUuid = UUID.fromString(doctorId);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+
+        return doctorRepository.findByIdAndClinicId(doctorUuid, clinicId);
     }
 }

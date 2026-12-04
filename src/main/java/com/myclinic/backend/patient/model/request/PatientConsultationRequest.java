@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Setter
@@ -13,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class PatientConsultationRequest {
 
-
+    private LocalTime timeTaken;
     private String consultationNote;
 
 

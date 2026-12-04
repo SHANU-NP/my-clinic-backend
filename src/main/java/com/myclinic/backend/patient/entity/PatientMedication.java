@@ -33,13 +33,40 @@ public class PatientMedication extends DBTimeStamp {
     @Column(name = "medication_name", nullable = false)
     private String medicationName;
 
+    /**
+     * The dosage of the medication
+     */
     private String dosage;
+    /**
+     * The route of administration for the medication
+     */
     private String route;
+    /**
+     * The frequency of medication intake
+     */
     private String frequency;
+    /**
+     * The start date of the medication course
+     */
     private String startDate;
+    /**
+     * The end date of the medication course
+     */
     private String endDate;
+    /**
+     * The healthcare provider who prescribed the medication
+     */
     private String prescribedBy;
+    /**
+     * The status of the medication
+     */
     private String status;
+    /**
+     * Instructions for taking the medication
+     */
     private String instructions;
+    /**
+     * Additional notes about the medication
+     */
     private String notes;
 }

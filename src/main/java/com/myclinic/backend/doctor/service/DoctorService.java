@@ -12,10 +12,13 @@ import com.myclinic.backend.doctor.model.response.DoctorResponse;
 import com.myclinic.backend.doctor.service.rephandler.DoctorRepositoryHandler;
 import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
+import com.myclinic.backend.patient.model.request.PatientInfoRequest;
+import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
 import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
 import com.myclinic.backend.patient.model.response.QueuePatientResponse;
+import com.myclinic.backend.patient.model.response.PatientConsultationSubmissionResponse;
 import com.myclinic.backend.patient.service.patientOperation.PatientService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -76,6 +79,15 @@ public class DoctorService {
 
     public PatientClinicRecordResponse getPatientDetailsByClinicIdAndPatientId(String clinicId, Long patientId) {
         return patientService.getPatientDetailsByClinicIdAndPatientId(clinicId, patientId);
+    }
+
+    public PatientInfo updatePatientInfo(PatientInfoRequest patientInfoRequest) {
+        return patientService.updatePatientInfo(patientInfoRequest);
+    }
+
+    public PatientConsultationSubmissionResponse saveConsultationDetails(
+            PatientConsultationSubmissionRequest request) {
+        return patientService.saveConsultationDetails(request);
     }
 
 

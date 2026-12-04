@@ -1,6 +1,8 @@
 package com.myclinic.backend.patient.util;
 
 import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
+import com.myclinic.backend.patient.entity.PatientDetails;
+import com.myclinic.backend.patient.model.request.PatientInfoRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -45,5 +47,58 @@ public class PatientValidator {
         } catch (Exception e) {
             throw new InvalidRequestExceptions(DOB_VALIDATION_ERROR);
         }
+    }
+
+
+
+    public PatientDetails checkTheUpdatePatientInfo(PatientInfoRequest patientInfoRequest,PatientDetails existingPatient){
+        if (patientInfoRequest != null){
+            if (patientInfoRequest.getFirstName() != null) {
+                // Update first name
+                existingPatient.setFirstName(patientInfoRequest.getFirstName());
+            }
+            if (patientInfoRequest.getLastName() != null) {
+                // Update last name
+                existingPatient.setLastName(patientInfoRequest.getLastName());
+            }
+            if (patientInfoRequest.getContactNumber() != null) {
+                // Update contact number
+                existingPatient.setContactNumber(patientInfoRequest.getContactNumber());
+            }
+            if (patientInfoRequest.getDob() != null) {
+                // Update date of birth
+                existingPatient.setDob(patientInfoRequest.getDob());
+            }
+            if (patientInfoRequest.getGender() != null) {
+                // Update gender
+                existingPatient.setGender(patientInfoRequest.getGender());
+            }
+            if (patientInfoRequest.getAddress() != null) {
+                // Update address
+                existingPatient.setAddress(patientInfoRequest.getAddress());
+            }
+            if (patientInfoRequest.getContactNumber() != null) {
+                // Update contact number
+                existingPatient.setContactNumber(patientInfoRequest.getContactNumber());
+            }
+            if (patientInfoRequest.getEmail() != null) {
+                // Update email
+                existingPatient.setEmail(patientInfoRequest.getEmail());
+            }
+            if (patientInfoRequest.getBloodGroup() != null) {
+                // Update blood group
+                existingPatient.setBloodGroup(patientInfoRequest.getBloodGroup());
+            }
+            if (patientInfoRequest.getEmergencyContactName() != null) {
+                // Update emergency contact name
+                existingPatient.setEmergencyContactName(patientInfoRequest.getEmergencyContactName());
+            }
+            if (patientInfoRequest.getEmergencyContactNumber() != null) {
+                // Update emergency contact number
+                existingPatient.setEmergencyContactNumber(patientInfoRequest.getEmergencyContactNumber());
+            }
+        }
+
+        return existingPatient;
     }
 }

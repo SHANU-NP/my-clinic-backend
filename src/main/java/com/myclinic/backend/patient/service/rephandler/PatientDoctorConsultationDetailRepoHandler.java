@@ -27,4 +27,8 @@ public class PatientDoctorConsultationDetailRepoHandler {
     public List<PatientDoctorConsultationDetail> findByClinicAndPatient(String clinicId, Long patientId) {
         return repository.findAllByClinicIdAndPatientIdOrderByConsultationDateDescConsultationTimeDesc(clinicId, patientId);
     }
+
+    public Optional<PatientDoctorConsultationDetail> findByClinicIdAndConsultationIdAndDoctorIdAndPatientId(UUID consultationId, String clinicId, String doctorId, Long patientId) {
+        return repository.findByConsultationIdAndClinicIdAndDoctorIdAndPatientId(consultationId, clinicId, doctorId, patientId);
+    }
 }
