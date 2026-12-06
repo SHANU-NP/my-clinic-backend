@@ -4,6 +4,7 @@ import com.myclinic.backend.auth.core.ContextUtil;
 import com.myclinic.backend.auth.model.response.LoginResponse;
 import com.myclinic.backend.auth.service.UserServiceImpl;
 import com.myclinic.backend.auth.model.request.LoginReq;
+import com.myclinic.backend.auth.model.request.RefreshTokenRequest;
 import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
 import com.myclinic.backend.doctor.entity.DoctorDetails;
 import com.myclinic.backend.doctor.model.response.DoctorInfo;
@@ -46,6 +47,10 @@ public class DoctorService {
 
     public LoginResponse login(LoginReq loginReq) {
         return userService.login(loginReq.getUsername(), loginReq.getPassword());
+    }
+
+    public LoginResponse refreshToken(RefreshTokenRequest request) {
+        return userService.refreshToken(request);
     }
 
     public DoctorProfileResponse getProfile() {

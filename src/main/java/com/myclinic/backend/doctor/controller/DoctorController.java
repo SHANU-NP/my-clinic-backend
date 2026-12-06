@@ -2,6 +2,7 @@ package com.myclinic.backend.doctor.controller;
 
 import com.myclinic.backend.auth.model.response.LoginResponse;
 import com.myclinic.backend.auth.model.request.LoginReq;
+import com.myclinic.backend.auth.model.request.RefreshTokenRequest;
 import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.service.DoctorService;
 import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
@@ -40,6 +41,12 @@ public class DoctorController {
     @SecurityRequirements
     public LoginResponse login(@RequestBody LoginReq loginReq){
         return doctorService.login(loginReq);
+    }
+
+    @PostMapping("/refresh-token")
+    @SecurityRequirements
+    public LoginResponse refreshToken(@RequestBody RefreshTokenRequest request) {
+        return doctorService.refreshToken(request);
     }
 
     @GetMapping("/profile")

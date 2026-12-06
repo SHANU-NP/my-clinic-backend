@@ -31,12 +31,24 @@ public class JwtUtil {
     @Value("${jwt.expiration:60000000}")
     private long expiration;
 
+    @Value("${jwt.refresh-expiration:604800000}")
+    private long refreshExpiration;
+
     public String generateToken(UserAuth user) {
+        return generateToken(user, "access", expiration);
+    }
+
+    public String generateRefreshToken(UserAuth user) {
+        return generateToken(user, "refresh", refreshExpiration);
+    }
+
+    private String generateToken(UserAuth user, String tokenType, long tokenExpiration) {
         Map<String, Object> claims = new HashMap<>();
         List<String> roles = Arrays.stream(user.getRole().split(","))
                 .map(String::trim)
                 .collect(Collectors.toList());
         claims.put(ROLES_CLAIM, roles);
+        claims.put("tokenType", tokenType);
         if (user.getTenantId() != null) {
             claims.put(TENANT_ID_CLAIM, user.getTenantId());
         }
@@ -44,9 +56,13 @@ public class JwtUtil {
                 .setClaims(claims)
                 .setSubject(String.valueOf(user.getUserId()))
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + expiration))
+                .setExpiration(new Date(System.currentTimeMillis() + tokenExpiration))
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    public boolean isRefreshToken(String token) {
+        return "refresh".equals(extractAllClaims(token).get("tokenType", String.class));
     }
 
     private Key getKey() {
@@ -71,7 +87,9 @@ public class JwtUtil {
 
     public boolean validateToken(String token, UserDetails userDetails) {
         final String userId = extractUserId(token);
-        return (userId.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        String tokenType = extractAllClaims(token).get("tokenType", String.class);
+        return (userId.equals(userDetails.getUsername()) && !isTokenExpired(token)
+                && !"refresh".equals(tokenType));
     }
 
     private boolean isTokenExpired(String token) {
