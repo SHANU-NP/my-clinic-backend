@@ -97,6 +97,9 @@ public class PatientServiceImpl implements PatientService {
     public PatientInfo updatePatientInfo(PatientInfoRequest patientInfoRequest) {
 
         String clinicId = contextUtil.getTenantId();
+        if (patientInfoRequest.getPatientId() == null || patientInfoRequest.getPatientId().isEmpty()) {
+            throw new InvalidRequestExceptions(PATIENT_ID_REQUIRED);
+        }
         Long patientId = Long.valueOf(patientInfoRequest.getPatientId());
 
         if (clinicUtil.isInvalidDoctorInClinic(clinicId, contextUtil.getUserId())) {
