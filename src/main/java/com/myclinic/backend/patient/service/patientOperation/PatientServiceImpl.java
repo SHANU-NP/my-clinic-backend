@@ -140,8 +140,9 @@ public class PatientServiceImpl implements PatientService {
                 .orElse(new PatientDoctorConsultationDetail());
 
             //save/update the consultation details
-
-            consultation.setConsultationId(consultationId);
+            if (consultation.getConsultationId() != null){
+                consultation.setConsultationId(consultationId);
+            }
             consultation.setClinicId(clinicId);
             consultation.setDoctorId(doctorId);
             consultation.setPatientId(patientId);

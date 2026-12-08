@@ -17,7 +17,7 @@ import java.util.UUID;
 public class PatientDoctorConsultationDetail extends DBTimeStamp {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
     private UUID consultationId;
 
     private LocalDate consultationDate;
