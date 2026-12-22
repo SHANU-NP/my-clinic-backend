@@ -11,10 +11,7 @@ import com.myclinic.backend.doctor.model.response.DoctorInfo;
 import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.model.response.DoctorResponse;
 import com.myclinic.backend.doctor.service.rephandler.DoctorRepositoryHandler;
-import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
-import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
-import com.myclinic.backend.patient.model.request.PatientInfoRequest;
-import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
+import com.myclinic.backend.patient.model.request.*;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
 import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
@@ -26,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static com.myclinic.backend.doctor.constants.DoctorConstants.DOCTOR_PROFILE_NOT_FOUND;
 
@@ -96,5 +94,7 @@ public class DoctorService {
     }
 
 
-
+    public List<PatientInfo> searchPatient(SearchPatient searchPatient) {
+        return patientService.searchPatient(searchPatient);
+    }
 }

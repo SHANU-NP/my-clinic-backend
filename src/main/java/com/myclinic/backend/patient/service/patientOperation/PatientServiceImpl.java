@@ -6,10 +6,7 @@ import com.myclinic.backend.doctor.entity.DoctorDetails;
 import com.myclinic.backend.patient.constants.PatientConstants;
 import com.myclinic.backend.patient.entity.ConsultationSchedule;
 import com.myclinic.backend.patient.entity.PatientDoctorConsultationDetail;
-import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
-import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
-import com.myclinic.backend.patient.model.request.PatientInfoRequest;
-import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
+import com.myclinic.backend.patient.model.request.*;
 import com.myclinic.backend.auth.core.ContextUtil;
 import com.myclinic.backend.patient.entity.PatientDetails;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
@@ -194,6 +191,19 @@ public class PatientServiceImpl implements PatientService {
         return PatientMapper.constructPatientResponse(registeredPatient);
     }
 
+    @Override
+    public List<PatientInfo> searchPatient(SearchPatient searchPatient) {
+        String clinicId = contextUtil.getTenantId();
+        String userRole = contextUtil.getRoles().stream().findFirst().orElse("");
+        if (!clinicUtil.validateUserGeneralValidationInClinic(clinicId, contextUtil.getUserId(), userRole)) {
+            throw new InvalidRequestExceptions(USER_NOT_ASSOCIATED_WITH_CLINIC);
+        }
+        List<PatientDetails> patientDetailsList = patientRepoHandler.searchPatient(clinicId, searchPatient);
+        if (patientDetailsList.isEmpty()) {
+            return List.of();
+        }
+        return patientDetailsList.stream().map(PatientMapper::constructPatientResponse).collect(Collectors.toList());
+    }
 
 
     @Override

@@ -5,10 +5,7 @@ import com.myclinic.backend.auth.model.request.LoginReq;
 import com.myclinic.backend.auth.model.request.RefreshTokenRequest;
 import com.myclinic.backend.doctor.model.response.DoctorProfileResponse;
 import com.myclinic.backend.doctor.service.DoctorService;
-import com.myclinic.backend.patient.model.request.ConsultationScheduleRequest;
-import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
-import com.myclinic.backend.patient.model.request.PatientInfoRequest;
-import com.myclinic.backend.patient.model.request.PatientConsultationSubmissionRequest;
+import com.myclinic.backend.patient.model.request.*;
 import com.myclinic.backend.patient.model.response.ConsultationQueueResponse;
 import com.myclinic.backend.patient.model.response.PatientInfo;
 import com.myclinic.backend.patient.model.response.PatientClinicRecordResponse;
@@ -20,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/doctor")
@@ -89,6 +87,10 @@ public class DoctorController {
         return doctorService.saveConsultationDetails(request);
     }
 
+    @PostMapping("/search/patient")
+    public List<PatientInfo> searchPatient(@RequestBody SearchPatient searchPatient) {
+        return doctorService.searchPatient(searchPatient);
+    }
 
 
 

@@ -20,5 +20,6 @@ public class PatientConstants {
     public static final String DOB_VALIDATION_ERROR = "Invalid date of birth format. Expected format: yyyy-MM-dd";
     public static final String PATIENT = "PATIENT";
     public static final String PATIENT_ID_REQUIRED = "Patient ID is required for updating patient information";
+    public static final String INVALID_PATIENT_ID = "Invalid patient id format. Patient ID must be a valid number";
 
 }
