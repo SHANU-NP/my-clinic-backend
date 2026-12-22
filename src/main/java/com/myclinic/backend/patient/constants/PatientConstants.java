@@ -21,5 +21,6 @@ public class PatientConstants {
     public static final String PATIENT = "PATIENT";
     public static final String PATIENT_ID_REQUIRED = "Patient ID is required for updating patient information";
     public static final String INVALID_PATIENT_ID = "Invalid patient id format. Patient ID must be a valid number";
+    public static final String CONSULTATION_NOT_FOUND = "Consultation not found";
 
 }

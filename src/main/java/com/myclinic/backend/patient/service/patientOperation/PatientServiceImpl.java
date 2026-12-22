@@ -21,6 +21,7 @@ import com.myclinic.backend.patient.util.PatientValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -119,6 +120,7 @@ public class PatientServiceImpl implements PatientService {
 
     
     @Override
+    @Transactional
     public PatientConsultationSubmissionResponse saveConsultationDetails(PatientConsultationSubmissionRequest submissionRequest) {
         String doctorId = contextUtil.getUserId();
         String clinicId = contextUtil.getTenantId();
@@ -128,18 +130,32 @@ public class PatientServiceImpl implements PatientService {
             throw new InvalidRequestExceptions(USER_NOT_ASSOCIATED_WITH_CLINIC);
         }
 
+        if (submissionRequest.getPatientId() == null || submissionRequest.getPatientId().isBlank()) {
+            throw new InvalidRequestExceptions(PATIENT_ID_REQUIRED);
+        }
+
         //if there is a consultation id , it is an update else consultation save
         UUID consultationId = submissionRequest.getConsultationId() == null ? UUID.randomUUID() : submissionRequest.getConsultationId();
-        Long patientId = Long.valueOf(submissionRequest.getPatientId());
+        Long patientId;
+        try {
+            patientId = Long.valueOf(submissionRequest.getPatientId());
+        } catch (NumberFormatException exception) {
+            throw new InvalidRequestExceptions(INVALID_PATIENT_ID);
+        }
 
-        PatientDoctorConsultationDetail consultation = consultationRepoHandler
-                .findByClinicIdAndConsultationIdAndDoctorIdAndPatientId(consultationId, clinicId, doctorId, patientId)
-                .orElse(new PatientDoctorConsultationDetail());
+        patientRepoHandler.findPatientByClinicIdAndPatientId(clinicId, patientId)
+                .orElseThrow(() -> new InvalidRequestExceptions(PATIENT_NOT_FOUND));
 
-            //save/update the consultation details
-            if (consultation.getConsultationId() != null){
-                consultation.setConsultationId(consultationId);
-            }
+        PatientDoctorConsultationDetail consultation;
+        if (submissionRequest.getConsultationId() == null) {
+            consultation = new PatientDoctorConsultationDetail();
+        } else {
+            consultation = consultationRepoHandler
+                    .findByClinicIdAndConsultationIdAndDoctorIdAndPatientId(consultationId, clinicId, doctorId, patientId)
+                    .orElseThrow(() -> new InvalidRequestExceptions(CONSULTATION_NOT_FOUND));
+        }
+
+            // Save first so new consultations have their generated ID before clinical records reference it.
             consultation.setClinicId(clinicId);
             consultation.setDoctorId(doctorId);
             consultation.setPatientId(patientId);
@@ -160,8 +176,9 @@ public class PatientServiceImpl implements PatientService {
             if (submissionRequest.getTokenNumber() > 0) {
                 consultation.setTokenNumber(submissionRequest.getTokenNumber());
             }
-            consultation.setStatus(PatientConstants.COMPLETED);
-            consultationRepoHandler.save(consultation);
+        consultation.setStatus(PatientConstants.COMPLETED);
+        consultation = consultationRepoHandler.save(consultation);
+        consultationId = consultation.getConsultationId();
 
         clinicalRecordHelper.saveClinicalRecords(submissionRequest, clinicId, patientId, consultationId);
 

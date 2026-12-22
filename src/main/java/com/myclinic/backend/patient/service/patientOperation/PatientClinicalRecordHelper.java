@@ -27,22 +27,26 @@ public class PatientClinicalRecordHelper {
         this.immunizationRepoHandler = immunizationRepoHandler;
     }
 
-    public void saveClinicalRecords(PatientConsultationSubmissionRequest request, String clinicId,
-                                    Long patientId, UUID consultationId) {
+
+
+    public void saveClinicalRecords(PatientConsultationSubmissionRequest request, String clinicId, Long patientId, UUID consultationId) {
         saveMedications(request, clinicId, patientId, consultationId);
         saveAllergies(request, clinicId, patientId, consultationId);
         saveImmunizations(request, clinicId, patientId, consultationId);
     }
 
-    private void saveMedications(PatientConsultationSubmissionRequest request, String clinicId,
-                                 Long patientId, UUID consultationId) {
+
+
+
+
+    private void saveMedications(PatientConsultationSubmissionRequest request, String clinicId, Long patientId, UUID consultationId) {
+
         if (request.getMedications() == null) return;
 
-        List<PatientMedication> existingMedications = medicationRepoHandler.findByConsultationId(consultationId);
+        medicationRepoHandler.deleteByConsultationId(consultationId);
+
         request.getMedications().forEach(medicationRequest -> {
-            PatientMedication medication = existingMedications.stream()
-                    .filter(existing -> Objects.equals(existing.getMedicationName(), medicationRequest.getMedicationName()))
-                    .findFirst().orElseGet(PatientMedication::new);
+            PatientMedication medication = new PatientMedication();
             medication.setConsultationId(consultationId);
             medication.setClinicId(clinicId);
             medication.setPatientId(patientId);
@@ -60,37 +64,31 @@ public class PatientClinicalRecordHelper {
         });
     }
 
-    private void saveAllergies(PatientConsultationSubmissionRequest request, String clinicId,
-                               Long patientId, UUID consultationId) {
+    private void saveAllergies(PatientConsultationSubmissionRequest request, String clinicId, Long patientId, UUID consultationId) {
+
         if (request.getAllergies() == null) return;
 
-        List<PatientAllergy> existingAllergies = allergyRepoHandler.findByConsultationId(consultationId);
+        allergyRepoHandler.deleteByConsultationId(consultationId);
+
         request.getAllergies().forEach(allergyRequest -> {
-            PatientAllergy allergy = existingAllergies.stream()
-                    .filter(existing -> Objects.equals(existing.getAllergen(), allergyRequest.getAllergen()))
-                    .findFirst().orElseGet(PatientAllergy::new);
+            PatientAllergy allergy = new PatientAllergy();
             allergy.setConsultationId(consultationId);
             allergy.setClinicId(clinicId);
             allergy.setPatientId(patientId);
             allergy.setAllergen(allergyRequest.getAllergen());
             allergy.setReaction(allergyRequest.getReaction());
             allergy.setSeverity(allergyRequest.getSeverity());
-            allergy.setOnsetDate(allergyRequest.getOnsetDate() == null ? null : allergyRequest.getOnsetDate().toString());
-            allergy.setStatus(allergyRequest.getStatus());
             allergy.setNotes(allergyRequest.getNotes());
             allergyRepoHandler.save(allergy);
         });
     }
 
-    private void saveImmunizations(PatientConsultationSubmissionRequest request, String clinicId,
-                                   Long patientId, UUID consultationId) {
-        if (request.getImmunizations() == null) return;
+    private void saveImmunizations(PatientConsultationSubmissionRequest request, String clinicId, Long patientId, UUID consultationId) {
 
-        List<PatientImmunization> existingImmunizations = immunizationRepoHandler.findByConsultationId(consultationId);
+        if (request.getImmunizations() == null) return;
+        immunizationRepoHandler.deleteByConsultationId(consultationId);
         request.getImmunizations().forEach(immunizationRequest -> {
-            PatientImmunization immunization = existingImmunizations.stream()
-                    .filter(existing -> Objects.equals(existing.getVaccineName(), immunizationRequest.getVaccineName()))
-                    .findFirst().orElseGet(PatientImmunization::new);
+            PatientImmunization immunization = new PatientImmunization();
             immunization.setConsultationId(consultationId);
             immunization.setClinicId(clinicId);
             immunization.setPatientId(patientId);
@@ -103,5 +101,6 @@ public class PatientClinicalRecordHelper {
             immunization.setNotes(immunizationRequest.getNotes());
             immunizationRepoHandler.save(immunization);
         });
+
     }
 }

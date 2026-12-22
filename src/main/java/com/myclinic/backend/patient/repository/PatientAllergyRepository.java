@@ -9,4 +9,7 @@ import java.util.UUID;
 public interface PatientAllergyRepository extends JpaRepository<PatientAllergy, Long> {
     List<PatientAllergy> findAllByClinicIdAndPatientId(String clinicId, Long patientId);
     List<PatientAllergy> findAllByConsultationId(UUID consultationId);
+
+    void deleteAllByConsultationId(UUID consultationId);
+
 }

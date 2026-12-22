@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface PatientImmunizationRepository extends JpaRepository<PatientImmunization, Long> {
     List<PatientImmunization> findAllByClinicIdAndPatientId(String clinicId, Long patientId);
     List<PatientImmunization> findAllByConsultationId(UUID consultationId);
+
+    void deleteAllByConsultationId(UUID consultationId);
 }

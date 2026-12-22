@@ -26,4 +26,8 @@ public class PatientImmunizationRepoHandler {
     public List<PatientImmunization> findByConsultationId(UUID consultationId) {
         return repository.findAllByConsultationId(consultationId);
     }
+
+    public void deleteByConsultationId(UUID consultationId) {
+        repository.deleteAllByConsultationId(consultationId);
+    }
 }
