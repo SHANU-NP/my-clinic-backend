@@ -13,6 +13,9 @@ import static com.myclinic.backend.patient.constants.PatientConstants.DOB_VALIDA
 @Component
 public class PatientValidator {
 
+
+
+
     public void validatePatientRegistrationRequest(PatientRegistrationRequest patientRegistrationRequest) {
         validateNotBlank("firstName", patientRegistrationRequest.getFirstName());
         validateNotBlank("lastName", patientRegistrationRequest.getLastName());

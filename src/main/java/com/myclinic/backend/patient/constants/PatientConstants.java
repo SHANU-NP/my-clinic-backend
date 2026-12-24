@@ -9,7 +9,9 @@ public class PatientConstants {
     public static final String PATIENT_ALREADY_IN_QUEUE = "Patient is already in the consultation queue";
     public static final String SCHEDULED = "SCHEDULED";
     public static final String CONSULTATION_DATE_REQUIRED = "Consultation date is required";
-    public static final String COMPLETED = "COMPLETED";
+    public static final String COMPLETED = "CONSULTATION_COMPLETED";
+    public static final String ERROR = "CONSULTATION_ERROR";
+
 
     private PatientConstants() {}
 

@@ -2,6 +2,8 @@ package com.myclinic.backend.patient.service.patientOperation;
 
 import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
 import com.myclinic.backend.admin.util.ClinicUtil;
+import com.myclinic.backend.billing.TransactionLog;
+import com.myclinic.backend.billing.TransactionService;
 import com.myclinic.backend.doctor.entity.DoctorDetails;
 import com.myclinic.backend.patient.constants.PatientConstants;
 import com.myclinic.backend.patient.entity.ConsultationSchedule;
@@ -18,6 +20,8 @@ import com.myclinic.backend.patient.service.rephandler.*;
 import com.myclinic.backend.patient.transform.PatientMapper;
 import com.myclinic.backend.patient.transform.PatientClinicalRecordMapper;
 import com.myclinic.backend.patient.util.PatientValidator;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,13 +46,14 @@ public class PatientServiceImpl implements PatientService {
     private final PatientDoctorConsultationDetailRepoHandler consultationRepoHandler;
     private final ConsultationScheduleRepoHandler consultationScheduleRepoHandler;
     private final PatientClinicalRecordHelper clinicalRecordHelper;
+    private final TransactionService transactionService;
 
 
     public PatientServiceImpl(PatientRepoHandler patientRepoHandler, PatientValidator patientValidator, ContextUtil contextUtil, ClinicUtil clinicUtil,
                               PatientAllergyRepoHandler allergyRepoHandler, PatientMedicationRepoHandler medicationRepoHandler,
                               PatientImmunizationRepoHandler immunizationRepoHandler,
                               PatientDoctorConsultationDetailRepoHandler consultationRepoHandler, ConsultationScheduleRepoHandler consultationScheduleRepoHandler,
-                              PatientClinicalRecordHelper clinicalRecordHelper) {
+                              PatientClinicalRecordHelper clinicalRecordHelper, TransactionService transactionService) {
         this.patientRepoHandler = patientRepoHandler;
         this.patientValidator = patientValidator;
         this.contextUtil = contextUtil;
@@ -59,6 +64,7 @@ public class PatientServiceImpl implements PatientService {
         this.consultationRepoHandler = consultationRepoHandler;
         this.consultationScheduleRepoHandler = consultationScheduleRepoHandler;
         this.clinicalRecordHelper = clinicalRecordHelper;
+        this.transactionService = transactionService;
     }
 
 
@@ -155,39 +161,60 @@ public class PatientServiceImpl implements PatientService {
                     .orElseThrow(() -> new InvalidRequestExceptions(CONSULTATION_NOT_FOUND));
         }
 
-            // Save first so new consultations have their generated ID before clinical records reference it.
-            consultation.setClinicId(clinicId);
-            consultation.setDoctorId(doctorId);
-            consultation.setPatientId(patientId);
-            consultation.setConsultationDate(LocalDate.now());
+        TransactionLog log = new TransactionLog();
+        log.setClinicId(clinicId);
+        log.setClinicName(doctorInfo.getClinicName());
+        log.setDoctorId(doctorId);
+        log.setDoctorName(doctorInfo.getDoctorName());
+        log.setPatientId(patientId.toString());
 
-            consultation.setDoctorDesignation(doctorInfo.getDesignation());
-            consultation.setDoctorName(doctorInfo.getDoctorName());
+            try {
+                // Save first so new consultations have their generated ID before clinical records reference it.
+                consultation.setClinicId(clinicId);
+                consultation.setDoctorId(doctorId);
+                consultation.setPatientId(patientId);
+                consultation.setConsultationDate(LocalDate.now());
 
-            if (submissionRequest.getConsultation() != null) {
-                consultation.setConsultationTime(submissionRequest.getConsultation().getTimeTaken());
-                consultation.setConsultationNotes(submissionRequest.getConsultation().getConsultationNote());
+                consultation.setDoctorDesignation(doctorInfo.getDesignation());
+                consultation.setDoctorName(doctorInfo.getDoctorName());
+
+                if (submissionRequest.getConsultation() != null) {
+                    consultation.setConsultationTime(submissionRequest.getConsultation().getTimeTaken());
+                    consultation.setConsultationNotes(submissionRequest.getConsultation().getConsultationNote());
+                }
+
+                //set session and token number
+                if (submissionRequest.getSession() != null) {
+                    consultation.setSession(submissionRequest.getSession());
+                }
+                if (submissionRequest.getTokenNumber() != null && submissionRequest.getTokenNumber() > 0) {
+                    consultation.setTokenNumber(submissionRequest.getTokenNumber());
+                }
+                consultation.setStatus(PatientConstants.COMPLETED);
+                consultation = consultationRepoHandler.save(consultation);
+                consultationId = consultation.getConsultationId();
+
+                clinicalRecordHelper.saveClinicalRecords(submissionRequest, clinicId, patientId, consultationId);
+
+                log.setConsultationId(consultationId.toString());
+                log.setConsultationDate(consultation.getConsultationDate().toString());
+                log.setConsultationStatus(consultation.getStatus());
+                log.setStatusCode(HttpStatus.OK.toString());
+                transactionService.insertTransaction(log);
+
+                return new PatientConsultationSubmissionResponse(
+                        PatientClinicalRecordMapper.toResponse(consultation),
+                        medicationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
+                        allergyRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
+                        immunizationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList())
+                );
+            }catch (Exception exception){
+                log.setConsultationStatus(ERROR);
+                log.setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR.toString());
+                log.setExceptionTrace(ExceptionUtils.getStackTrace(exception));
+                transactionService.insertFailureTransaction(log);
+                throw new InvalidRequestExceptions("Error saving consultation details: " + exception.getMessage());
             }
-
-            //set session and token number
-            if (submissionRequest.getSession() != null) {
-                consultation.setSession(submissionRequest.getSession());
-            }
-            if (submissionRequest.getTokenNumber() != null && submissionRequest.getTokenNumber() > 0) {
-                consultation.setTokenNumber(submissionRequest.getTokenNumber());
-            }
-        consultation.setStatus(PatientConstants.COMPLETED);
-        consultation = consultationRepoHandler.save(consultation);
-        consultationId = consultation.getConsultationId();
-
-        clinicalRecordHelper.saveClinicalRecords(submissionRequest, clinicId, patientId, consultationId);
-
-        return new PatientConsultationSubmissionResponse(
-                PatientClinicalRecordMapper.toResponse(consultation),
-                medicationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
-                allergyRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList()),
-                immunizationRepoHandler.findByConsultationId(consultationId).stream().map(PatientClinicalRecordMapper::toResponse).collect(Collectors.toList())
-        );
 
     }
 
