@@ -22,7 +22,10 @@ public class PatientMapper {
         patient.setClinicId(contextUtil.getTenantId());
         patient.setEmergencyContactName(patientRegistrationRequest.getEmergencyContactName());
         patient.setEmergencyContactNumber(patientRegistrationRequest.getEmergencyContactNumber());
-        patient.setDob(LocalDate.parse(patientRegistrationRequest.getDob()));
+        if (patientRegistrationRequest.getDob() != null && !patientRegistrationRequest.getDob().isBlank()) {
+            patient.setDob(LocalDate.parse(patientRegistrationRequest.getDob()));
+        }
+        patient.setAge(patientRegistrationRequest.getAge());
         patient.setGender(patientRegistrationRequest.getGender());
         patient.setRole(PATIENT);
         return patient;
@@ -40,9 +43,10 @@ public class PatientMapper {
         response.setClinicId(registeredPatient.getClinicId());
         response.setEmergencyContactName(registeredPatient.getEmergencyContactName());
         response.setEmergencyContactNumber(registeredPatient.getEmergencyContactNumber());
+        response.setAge(registeredPatient.getAge());
         if (registeredPatient.getDob() != null) {
             response.setDob(registeredPatient.getDob().toString());
-            response.setAge(LocalDate.now().getYear() - registeredPatient.getDob().getYear());
+            response.setAge(registeredPatient.getAge() != null ? registeredPatient.getAge() : LocalDate.now().getYear() - registeredPatient.getDob().getYear());
         }
         return response;
     }

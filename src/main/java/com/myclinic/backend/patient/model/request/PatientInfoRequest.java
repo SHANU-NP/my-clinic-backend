@@ -16,6 +16,7 @@ public class PatientInfoRequest {
     private String firstName;
     private String lastName;
     private LocalDate dob;
+    private Integer age;
     private String gender;
     private String contactNumber;
     private String email;

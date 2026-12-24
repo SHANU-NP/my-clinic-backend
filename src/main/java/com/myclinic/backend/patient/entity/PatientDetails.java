@@ -27,6 +27,9 @@ public class PatientDetails extends DBTimeStamp {
     @Column(name = "dob")
     private LocalDate dob;
 
+    @Column(name = "age")
+    private Integer age;
+
     @Column(name = "gender")
     private String gender;
 

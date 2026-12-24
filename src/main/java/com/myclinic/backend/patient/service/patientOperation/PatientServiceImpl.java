@@ -173,7 +173,7 @@ public class PatientServiceImpl implements PatientService {
             if (submissionRequest.getSession() != null) {
                 consultation.setSession(submissionRequest.getSession());
             }
-            if (submissionRequest.getTokenNumber() > 0) {
+            if (submissionRequest.getTokenNumber() != null && submissionRequest.getTokenNumber() > 0) {
                 consultation.setTokenNumber(submissionRequest.getTokenNumber());
             }
         consultation.setStatus(PatientConstants.COMPLETED);

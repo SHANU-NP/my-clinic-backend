@@ -17,7 +17,7 @@ public class PatientConsultationSubmissionRequest {
     private UUID consultationId;
     private String patientId;
     private String session; // MORNING, AFTERNOON, EVENING
-    private int tokenNumber;
+    private Integer tokenNumber;
 
     private PatientConsultationRequest consultation;
     private List<PatientMedicationRequest> medications;

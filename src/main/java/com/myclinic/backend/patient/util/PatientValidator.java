@@ -4,38 +4,31 @@ import com.myclinic.backend.admin.exceptions.InvalidRequestExceptions;
 import com.myclinic.backend.patient.entity.PatientDetails;
 import com.myclinic.backend.patient.model.request.PatientInfoRequest;
 import com.myclinic.backend.patient.model.request.PatientRegistrationRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
 
 import static com.myclinic.backend.patient.constants.PatientConstants.DOB_VALIDATION_ERROR;
 
-@Slf4j
 @Component
 public class PatientValidator {
 
     public void validatePatientRegistrationRequest(PatientRegistrationRequest patientRegistrationRequest) {
         validateNotBlank("firstName", patientRegistrationRequest.getFirstName());
         validateNotBlank("lastName", patientRegistrationRequest.getLastName());
-        validateNotBlank("dob", patientRegistrationRequest.getDob());
+        if (patientRegistrationRequest.getDob() != null && !patientRegistrationRequest.getDob().isBlank()) {
+            ValidateDOB(patientRegistrationRequest.getDob());
+        }
         validateNotBlank("gender", patientRegistrationRequest.getGender());
         validateNotBlank("contactNumber", patientRegistrationRequest.getContactNumber());
-        validateNotBlank("address", patientRegistrationRequest.getAddress());
-        ValidateDOB(patientRegistrationRequest.getDob());
+
     }
 
 
-    private void validateNotBlank(String fieldName,String value){
-        try{
-            if (value.isBlank()) {
-                throw new InvalidRequestExceptions(String.format(" %s can not be blank ", fieldName));
-            }
-        }catch (Exception ex){
-            ex.printStackTrace();
-            log.error("error : {}",ex.toString());
+    private void validateNotBlank(String fieldName, String value) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidRequestExceptions(String.format("%s can not be blank", fieldName));
         }
-
     }
 
     private void ValidateDOB(String dob){
@@ -53,6 +46,9 @@ public class PatientValidator {
 
     public PatientDetails checkTheUpdatePatientInfo(PatientInfoRequest patientInfoRequest,PatientDetails existingPatient){
         if (patientInfoRequest != null){
+            if (patientInfoRequest.getAge() != null) {
+                existingPatient.setAge(patientInfoRequest.getAge());
+            }
             if (patientInfoRequest.getFirstName() != null) {
                 // Update first name
                 existingPatient.setFirstName(patientInfoRequest.getFirstName());
